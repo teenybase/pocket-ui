@@ -51,9 +51,9 @@
 
     $: isSuperusers = collection?.type === "auth" && collection.name === "_superusers";
 
-    // skip unused superusers fields
+    // skip unused superusers fields, and columns the table keeps out of lists (the record form loads them)
     $: fields = (collection?.fields || []).filter(
-        (f: CollectionField) => !f.hidden && !f.noSelect && (!isSuperusers || !unusedSuperusersFields.includes(f.name)),
+        (f: CollectionField) => !f.hidden && !f.noSelect && !f.omitByDefault && (!isSuperusers || !unusedSuperusersFields.includes(f.name)),
     );
 
     $: editorFields = fields.filter((f: CollectionField) => f.type === "editor");
