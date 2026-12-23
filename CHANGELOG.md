@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- JSON fields can be edited again: a reversed check threw away every change. Read-only ones are now locked.
+- `select` fields are in the record form, as text. They were missing.
+- Record lists no longer load or show columns marked `omitByDefault`; the record form still does.
+- Saving a record no longer sends back JSON fields that weren't changed.
 - Production builds ignore `PB_*` environment variables, so a stray variable on the build machine can't change a released bundle; overrides still work for the dev server and `--mode development` builds.
 
 ## 0.0.6 - 2026-10-26

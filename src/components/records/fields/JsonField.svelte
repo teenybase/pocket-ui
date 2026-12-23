@@ -66,8 +66,9 @@
             maxHeight="500"
             language="json"
             value={serialized}
+            disabled={readonly}
             on:change={(e) => {
-                if(!readonly) return
+                if (readonly) return;
                 serialized = e.detail;
                 value = serialized.trim();
             }}

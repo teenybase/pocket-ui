@@ -19,7 +19,6 @@
     import NumberField from "@/components/records/fields/NumberField.svelte";
     import PasswordField from "@/components/records/fields/PasswordField.svelte";
     import RelationField from "@/components/records/fields/RelationField.svelte";
-    // import SelectField from "@/components/records/fields/SelectField.svelte";
     import TextField from "@/components/records/fields/TextField.svelte";
     import UrlField from "@/components/records/fields/UrlField.svelte";
     // import ImpersonatePopup from "@/components/records/ImpersonatePopup.svelte";
@@ -334,15 +333,23 @@
         });
     }
 
+    function isSameJson(text: any, value: any) {
+        try {
+            return JSON.stringify(JSON.parse(text)) === JSON.stringify(value ?? null);
+        } catch (_) {
+            return false; // invalid, so it was edited
+        }
+    }
+
     function exportFormData() {
         const data = structuredClone(record || {});
         console.log({...data})
         // remove items that are same as original
         for (const key in data) {
             if (data[key] === original[key] || (
-                // special case for null values with json editor
+                // the json editor holds text, also for a value that came parsed
                 collection?.fields?.find(f=>f.name === key)?.type === 'json' &&
-                data[key] === 'null' && original[key] === null
+                isSameJson(data[key], original[key])
             )) {
                 delete data[key];
             }
@@ -728,7 +735,8 @@
             {/if}
 
             {#each regularFields as field (field.name)}
-                {#if field.type === "text" || field.type === "blob"}
+                {#if field.type === "text" || field.type === "blob" || field.type === "select"}
+                    <!-- teenybase stores no list of choices for a select field, so it's edited as text -->
                     <TextField {field} {original} {record} readonly={isNew ? field.noInsert : field.noUpdate} bind:value={record[field.name]} />
                 {:else if field.type === "number" || field.type === "integer"}
                     <NumberField {field} {original} {record} readonly={isNew ? field.noInsert : field.noUpdate} bind:value={record[field.name]} />
@@ -742,8 +750,6 @@
                     <EditorField {field} {original} {record} readonly={isNew ? field.noInsert : field.noUpdate} bind:value={record[field.name]} />
                 {:else if field.type === "date"}
                     <DateField {field} {original} {record} readonly={isNew ? field.noInsert : field.noUpdate} bind:value={record[field.name]} />
-                <!--{:else if field.type === "select"}-->
-                <!--    <SelectField {field} {original} {record} readonly={isNew ? field.noInsert : field.noUpdate" bind:value={record[field.name]} />-->
                 {:else if field.type === "json"}
                     <JsonField {field} {original} {record} readonly={isNew ? field.noInsert : field.noUpdate} bind:value={record[field.name]} />
                 {:else if field.type === "file"}
